@@ -94,7 +94,6 @@ class EmulatorAudioOutput(
                     ext.enableSpatialAudio(true, audioTrack)
                 } else {
                     ext.enableSpatialAudio(false, audioTrack)
-                    ext.release()
                 }
             }.onFailure { err ->
                 Log.w(TAG, "SpatialAudioTrackExtension attach/enable skipped: ${err.message}")

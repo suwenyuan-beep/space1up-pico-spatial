@@ -20,18 +20,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.pico.spatial.ui.graphics.SpatialHoverStyle
+import com.yuha.picoretromuseum.R
 import com.yuha.picoretromuseum.model.LeftNavTab
 import com.yuha.picoretromuseum.model.PlatformType
 import com.yuha.picoretromuseum.model.Window2DLeftTab
 import com.yuha.picoretromuseum.model.WindowNavLevel
 import com.yuha.picoretromuseum.state.MuseumController
-import com.yuha.picoretromuseum.ui.ingame.rememberUiThumbBitmap
 
 /**
  * Compact detached far-left vertical Planar navigation capsule (86dp wide, tight wrapContentHeight, zero dead space).
@@ -41,8 +42,6 @@ fun LeftIconRailPanel(
     controller: MuseumController,
     onEnterImmersive: () -> Unit,
 ) {
-    val galaxyCartIcon = rememberUiThumbBitmap("ui_thumbs/icon_3d_galaxy_cart.png")
-
     Column(
         modifier = Modifier
             .width(86.dp)
@@ -101,19 +100,15 @@ fun LeftIconRailPanel(
                 .background(PlanarColors.BorderSoft),
         )
 
-        // Custom 3D Galaxy Cartridge button
+        // 3D Mode Switch Button using Space 1UP App Launcher Icon
         val pill3dShape = RoundedCornerShape(22.dp)
         Column(
             modifier = Modifier
                 .size(width = 64.dp, height = 66.dp)
                 .clip(pill3dShape)
                 .spatialHoverEffect(SpatialHoverStyle.Highlight)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xE038BDF8), Color(0xE06D28D9)),
-                    ),
-                )
-                .border(1.4.dp, Color(0xCCBAE6FD), pill3dShape)
+                .background(PlanarColors.SurfaceSelected)
+                .border(1.2.dp, PlanarColors.Border, pill3dShape)
                 .clickable {
                     controller.sync2DToImmersiveState()
                     onEnterImmersive()
@@ -122,21 +117,20 @@ fun LeftIconRailPanel(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            if (galaxyCartIcon != null) {
-                Image(
-                    bitmap = galaxyCartIcon,
-                    contentDescription = "进入 3D 空间",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(36.dp),
-                )
-            } else {
-                Text(text = "🌌", fontSize = 20.sp, color = Color.White)
-            }
+            Image(
+                painter = painterResource(id = R.mipmap.ic_spatial_launcher),
+                contentDescription = "进入 3D 空间",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.dp, PlanarColors.Border, RoundedCornerShape(10.dp)),
+            )
             Text(
                 text = "3D",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = PlanarColors.TextPrimary,
             )
         }
 

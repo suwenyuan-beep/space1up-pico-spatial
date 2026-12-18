@@ -211,6 +211,10 @@ class MuseumController(appContext: Context) {
     var settings2DTab by mutableStateOf(0) // 0=本地 ROM, 1=手柄按键, 2=空间参数
     @Volatile
     var activeVolumetricTvWindowId: String? = null
+    @Volatile
+    var isMain2DWindowMounted: Boolean = false
+    @Volatile
+    var isMain2DWindowMinimized: Boolean = false
     var picoControlPreset by mutableStateOf(loadSavedPicoPreset())
     var bluetoothPadPreset by mutableStateOf(loadSavedBluetoothPreset())
     var picoBindings by mutableStateOf(loadSavedPicoBindings())

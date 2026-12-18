@@ -79,6 +79,7 @@ class MuseumAudioManager(private val context: Context) : AutoCloseable {
 
     private var playlist: List<BgmTrack> = builtInChiptuneTracks
     private var playIndex = 0
+    private var queueInitialized = false
     private var mediaPlayer: MediaPlayer? = null
     private var synthThread: Thread? = null
     @Volatile
@@ -137,22 +138,23 @@ class MuseumAudioManager(private val context: Context) : AutoCloseable {
 
     fun startBgmLoop() {
         if (closed) return
-        // Always shuffle a fresh queue on start (scanning Music/ & Download/music/ + built-in 20 tracks)
-        refreshShuffleQueue()
+        // Shuffle the playlist ONCE per session; afterwards always continue sequentially along the
+        // locked playlist instead of re-shuffling whenever switching 2D/3D or exiting games.
+        if (!queueInitialized) {
+            refreshShuffleQueue()
+            queueInitialized = true
+        }
+        if (mediaPlayer != null) {
+            refreshActiveGain()
+            return
+        }
         startCurrentTrack()
     }
 
     fun skipToNextShuffleTrack() {
         if (closed || playlist.isEmpty()) return
-        val finishedTrack = playlist.getOrNull(playIndex)
+        // Strictly walk sequentially along the pre-shuffled playlist (no mid-session re-randomization)
         playIndex = (playIndex + 1) % playlist.size
-        if (playIndex == 0 && playlist.size > 1) {
-            var nextList = playlist.shuffled()
-            if (finishedTrack != null && nextList.firstOrNull() == finishedTrack && nextList.size > 1) {
-                nextList = nextList.drop(1) + nextList.first()
-            }
-            playlist = nextList
-        }
         startCurrentTrack()
     }
 

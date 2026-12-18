@@ -117,6 +117,7 @@ fun PlanarMuseumRoot(controller: MuseumController) {
                 val minimized = runCatching {
                     navigator.minimizeWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null)
                 }.getOrDefault(false)
+                controller.isMain2DWindowMinimized = minimized
                 Log.i("Space1UPHandoff", "minimizeWindowContainer($RETRO_MUSEUM_MAIN_WINDOW_ID) -> $minimized")
             } else {
                 isHandingOffTo3D = false
@@ -170,8 +171,14 @@ fun PlanarMuseumRoot(controller: MuseumController) {
             controller.isProgrammatic2DClose = true
             runCatching { navigator.openWindowContainer(targetId, null, null) }
             delay(200L)
-            // Minimize (do NOT destroy) the unique 2D Hall container so returning from TV restores the exact same window
-            runCatching { navigator.minimizeWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null) }
+            // Try minimizing first; if PICO OS declines minimize while TV is focused, close cleanly so ZERO ghost 2D window remains
+            val minimized = runCatching {
+                navigator.minimizeWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null)
+            }.getOrDefault(false)
+            controller.isMain2DWindowMinimized = minimized
+            if (!minimized) {
+                runCatching { navigator.closeWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null) }
+            }
         } else {
             closeAllVolumetricTvs()
         }
@@ -200,8 +207,12 @@ fun PlanarMuseumRoot(controller: MuseumController) {
     }
 
     DisposableEffect(Unit) {
+        controller.isMain2DWindowMounted = true
+        controller.isMain2DWindowMinimized = false
         controller.isProgrammatic2DClose = false
         onDispose {
+            controller.isMain2DWindowMounted = false
+            controller.isMain2DWindowMinimized = false
             controller.isConsoleShowcaseOpen = false
             // If the user manually closed the 2D Main Hall Planar window (not switching to 3D or Volumetric TV),
             // cleanly exit the entire application.

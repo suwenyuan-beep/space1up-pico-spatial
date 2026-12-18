@@ -47,6 +47,7 @@ import com.pico.spatial.ui.platform.containers.StageStyle
 import com.pico.spatial.ui.platform.containers.WindowContainerScope
 import com.pico.spatial.ui.platform.containers.openStage
 import com.yuha.picoretromuseum.audio.SfxKind
+import com.yuha.picoretromuseum.model.AudioRouteMode
 import com.yuha.picoretromuseum.model.TvSkinStyle
 import com.yuha.picoretromuseum.model.Vec3
 import com.yuha.picoretromuseum.model.WindowNavLevel
@@ -126,11 +127,23 @@ fun WindowContainerScope.VolumetricTvWindow(
         } else if (controller.windowNavLevel != WindowNavLevel.PLAYING_2D || controller.tvSkin == TvSkinStyle.BORDERLESS_2D) {
             controller.tvWingsVisible = false
             controller.activeVolumetricTvWindowId = null
-            val restored = runCatching {
-                navigator.restoreWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null)
-            }.getOrDefault(false)
-            if (!restored) {
-                runCatching { navigator.openWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null, null) }
+            when {
+                controller.isMain2DWindowMounted && !controller.isMain2DWindowMinimized -> {
+                    // Main 2D window is already mounted & visible — never spawn a duplicate!
+                }
+                controller.isMain2DWindowMinimized -> {
+                    val restored = runCatching {
+                        navigator.restoreWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null)
+                    }.getOrDefault(false)
+                    if (restored) {
+                        controller.isMain2DWindowMinimized = false
+                    } else if (!controller.isMain2DWindowMounted) {
+                        runCatching { navigator.openWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null, null) }
+                    }
+                }
+                else -> {
+                    runCatching { navigator.openWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null, null) }
+                }
             }
             runCatching { navigator.closeWindowContainer() }
         } else if (fixedSkin != null && controller.tvSkin != fixedSkin) {
@@ -184,6 +197,16 @@ fun WindowContainerScope.VolumetricTvWindow(
             return@LaunchedEffect
         }
         rig.applyTvChassisGlb(activeSkin, loaded)
+    }
+
+    // Bind PICO Spatial Audio directly to this 2D Volumetric TV's tvRoot entity so game audio
+    // follows the Volumetric TV wherever the user moves/places it in the room.
+    LaunchedEffect(rigState, controller.audioRoute, controller.emulator.activeGame?.id) {
+        val rig = rigState ?: stateHolder.rig ?: return@LaunchedEffect
+        controller.emulator.attachSpatialEntity(
+            entity = rig.tvRoot,
+            enabled = controller.audioRoute == AudioRouteMode.TV_SPATIAL,
+        )
     }
 
     // Register PICO 6DoF controllers directly inside VolumetricTvWindow so 2D gameplay works seamlessly with PICO controllers!
@@ -242,21 +265,33 @@ fun WindowContainerScope.VolumetricTvWindow(
                 controller.tvWingsVisible = false
                 controller.activeVolumetricTvWindowId = null
                 controller.exit2DWindowGameplay()
-                val restored = runCatching {
-                    navigator.restoreWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null)
-                }.getOrDefault(false)
-                if (!restored) {
-                    val openedByNav = runCatching {
-                        navigator.openWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null, null)
-                        true
-                    }.getOrDefault(false)
-                    if (!openedByNav) {
-                        runCatching {
-                            val appCtx = context.applicationContext
-                            val intent = Intent(appCtx, com.yuha.picoretromuseum.platform.LaunchActivity::class.java).apply {
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                when {
+                    controller.isMain2DWindowMounted && !controller.isMain2DWindowMinimized -> {
+                        // Already visible — do NOT spawn a 2nd 2D window!
+                    }
+                    controller.isMain2DWindowMinimized -> {
+                        val restored = runCatching {
+                            navigator.restoreWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null)
+                        }.getOrDefault(false)
+                        if (restored) {
+                            controller.isMain2DWindowMinimized = false
+                        } else if (!controller.isMain2DWindowMounted) {
+                            runCatching { navigator.openWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null, null) }
+                        }
+                    }
+                    else -> {
+                        val openedByNav = runCatching {
+                            navigator.openWindowContainer(RETRO_MUSEUM_MAIN_WINDOW_ID, null, null)
+                            true
+                        }.getOrDefault(false)
+                        if (!openedByNav) {
+                            runCatching {
+                                val appCtx = context.applicationContext
+                                val intent = Intent(appCtx, com.yuha.picoretromuseum.platform.LaunchActivity::class.java).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                                }
+                                appCtx.startActivity(intent)
                             }
-                            appCtx.startActivity(intent)
                         }
                     }
                 }

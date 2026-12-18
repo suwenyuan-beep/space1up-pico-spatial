@@ -188,7 +188,7 @@ enum class TvSkinStyle(
 ) {
     CRT_PVM_1341(
         displayName = "索尼 PVM-1341",
-        eraTag = "广播级监视器",
+        eraTag = "",
         widthMeters = 0.580f,
         heightMeters = 0.557f,
         depthMeters = 0.739f,
@@ -208,8 +208,8 @@ enum class TvSkinStyle(
         ),
     ),
     CRT_TRINITRON(
-        displayName = "索尼特丽珑",
-        eraTag = "KV-1340E 复古米黄",
+        displayName = "特丽珑 1340",
+        eraTag = "",
         widthMeters = 0.680f,
         heightMeters = 0.696f,
         depthMeters = 0.757f,
@@ -229,8 +229,8 @@ enum class TvSkinStyle(
         ),
     ),
     CRT_29_CLASSIC(
-        displayName = "29寸黑CRT",
-        eraTag = "90s 复古VHS/DVD",
+        displayName = "90s 经典黑彩电",
+        eraTag = "",
         widthMeters = 0.760f,
         heightMeters = 0.833f,
         depthMeters = 0.845f,
@@ -250,8 +250,8 @@ enum class TvSkinStyle(
         ),
     ),
     CRT_WOOD_80S(
-        displayName = "80s木纹CRT",
-        eraTag = "双旋钮老彩电",
+        displayName = "80s 胡桃木彩电",
+        eraTag = "",
         widthMeters = 0.780f,
         heightMeters = 0.580f,
         depthMeters = 0.560f,
@@ -271,8 +271,8 @@ enum class TvSkinStyle(
         ),
     ),
     MODERN_SLIM_4_3(
-        displayName = "现代超薄 16:9",
-        eraTag = "16:9 客厅超薄",
+        displayName = "现代超薄电视",
+        eraTag = "",
         widthMeters = 1.280f,
         heightMeters = 0.741f,
         depthMeters = 0.137f,
@@ -292,8 +292,8 @@ enum class TvSkinStyle(
         ),
     ),
     TABLETOP_ARCADE(
-        displayName = "桌面街机",
-        eraTag = "双打迷你框体",
+        displayName = "桌面迷你街机",
+        eraTag = "",
         widthMeters = 0.512f,
         heightMeters = 0.741f,
         depthMeters = 0.627f,
@@ -313,8 +313,8 @@ enum class TvSkinStyle(
         ),
     ),
     GBC_GIANT_CONSOLE(
-        displayName = "巨型GBC",
-        eraTag = "半透原子紫",
+        displayName = "GBC 巨幕版",
+        eraTag = "",
         widthMeters = 0.331f,
         heightMeters = 0.552f,
         depthMeters = 0.117f,
@@ -334,8 +334,8 @@ enum class TvSkinStyle(
         ),
     ),
     GBA_GIANT_CONSOLE(
-        displayName = "巨型GBA",
-        eraTag = "半透冰蓝放大",
+        displayName = "GBA 巨幕版",
+        eraTag = "",
         widthMeters = 0.901f,
         heightMeters = 0.511f,
         depthMeters = 0.184f,
@@ -355,8 +355,8 @@ enum class TvSkinStyle(
         ),
     ),
     PSP_GIANT_CONSOLE(
-        displayName = "巨型PSP",
-        eraTag = "钢琴漆 16:9",
+        displayName = "PSP 巨幕版",
+        eraTag = "",
         widthMeters = 1.060f,
         heightMeters = 0.468f,
         depthMeters = 0.163f,
@@ -376,8 +376,8 @@ enum class TvSkinStyle(
         ),
     ),
     SWITCH_4_3(
-        displayName = "Switch 巨幕",
-        eraTag = "红蓝 Joy-Con",
+        displayName = "Switch 巨幕版",
+        eraTag = "",
         widthMeters = 1.120f,
         heightMeters = 0.518f,
         depthMeters = 0.095f,

@@ -241,13 +241,15 @@ private fun HardwareThumbCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = subtitle,
-                fontSize = 9.5.sp,
-                color = if (selected) PlanarColors.AccentGold else PlanarColors.TextMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    fontSize = 9.5.sp,
+                    color = if (selected) PlanarColors.AccentGold else PlanarColors.TextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

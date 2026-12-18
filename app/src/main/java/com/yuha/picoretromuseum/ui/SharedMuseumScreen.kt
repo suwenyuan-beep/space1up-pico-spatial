@@ -1474,7 +1474,7 @@ private fun SchemeADockedSharedPlayer(
                         rowSkins.forEach { style ->
                             val sel = style == skin
                             SmallHudPill(
-                                label = "${style.displayName} (${style.eraTag})",
+                                label = if (style.eraTag.isNotBlank()) "${style.displayName} (${style.eraTag})" else style.displayName,
                                 bgColor = if (sel) Color(0xFF0284C7) else Color(0x22FFFFFF),
                             ) { controller.selectTvSkin(style) }
                         }
